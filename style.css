@@ -1,0 +1,668 @@
+:root {
+    --bg: #0a0a0a;
+    --primary: #ff3366;
+    --gold: #d4af37;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: #fff; font-family: 'Montserrat', sans-serif; overflow-x: hidden; }
+
+/* Particulas no Fundo */
+#heartCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Header */
+header {
+    position: fixed;
+    top: 0; width: 100%;
+    padding: 30px 10%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+    transition: var(--transition);
+}
+
+header.active {
+    background: rgba(0, 0, 0, 0.8);
+    padding: 15px 10%;
+    backdrop-filter: blur(10px);
+}
+
+.logo-area { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900; }
+.amp { color: var(--primary); font-size: 1.5rem; }
+.nav-menu a { color: #fff; text-decoration: none; margin-left: 30px; font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; transition: 0.3s; }
+.nav-menu a:hover { color: var(--primary); }
+
+/* Hero Section */
+.hero-section {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+}
+
+.video-wrapper { position: absolute; width: 100%; height: 100%; z-index: -1; }
+.video-bg { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.4); }
+.hero-text h2 { font-family: 'Dancing Script', cursive; font-size: 7rem; margin-bottom: 20px; }
+
+/* --- SEÇÃO JORNADA (CORRIGIDA) --- */
+
+.story-section {
+    padding: 100px 10%;
+    position: relative;
+    z-index: 1;
+}
+
+.section-title {
+    text-align: center;
+    font-family: 'Dancing Script', cursive;
+    font-size: 3.5rem;
+    margin-bottom: 50px;
+    color: var(--primary);
+}
+
+.story-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 colunas fixas */
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Card Base */
+.story-box.premium-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 60px 30px; /* Padding para esticar verticalmente */
+    min-height: 400px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    
+    /* Estado inicial para a revelação (JS) */
+    opacity: 0;
+    transform: translateY(50px);
+    
+    /* Duas transições: uma para o surgimento (opacity) e outra para o pulo (transform) */
+    transition: opacity 0.8s ease-out, 
+                transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                border-color 0.4s;
+}
+
+/* Quando visível (JS adiciona essa classe) */
+.story-box.premium-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Efeito de Pular (Hover) - Só funciona se já estiver visível */
+.story-box.premium-card.visible:hover {
+    transform: translateY(-20px); /* O pulo */
+    border-color: var(--primary);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* Título em ROSA */
+.story-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--primary) !important; /* Força a cor rosa */
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.story-box p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.8);
+    position: relative;
+    z-index: 2;
+}
+
+.box-number {
+    position: absolute;
+    top: 20px; right: 20px;
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.03);
+    z-index: 1;
+    transition: 0.5s ease;
+}
+
+.story-box:hover .box-number {
+    color: rgba(255, 255, 255, 0.08);
+    transform: scale(1.1);
+}
+
+.card-glow {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.08), transparent 40%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Galeria */
+.gallery-container { display: flex; padding: 100px 5%; gap: 20px; }
+.photo-card { flex: 1; height: 500px; border-radius: 20px; overflow: hidden; position: relative; transition: var(--transition); cursor: pointer; }
+.photo-card:hover { flex: 3; }
+.photo-card img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Responsividade */
+@media (max-width: 992px) {
+    .story-grid { grid-template-columns: 1fr; } /* No tablet/celular vira lista */
+}
+
+
+/* --- SEÇÃO FOTOS (UNIFICADA E CORRIGIDA) --- */
+.fotos {
+    padding: 100px 10%;
+    background: var(--bg);
+    position: relative;
+    z-index: 1;
+}
+
+.fotos-grid {
+    display: grid;
+    /* Força exatamente 4 colunas no PC para as 8 fotos ficarem em 2 linhas */
+    grid-template-columns: repeat(4, 1fr); 
+    gap: 20px;
+}
+
+.foto-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    height: 400px;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    /* Transição suave para escala e sombra */
+    transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.5s, border-color 0.5s;
+}
+
+/* Efeito de destaque ao passar o mouse */
+.foto-card:hover {
+    transform: scale(1.03) translateY(-10px);
+    border-color: var(--primary);
+    box-shadow: 0 15px 30px rgba(255, 51, 102, 0.2);
+    z-index: 10;
+}
+
+.foto-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Impede que a foto amasse */
+    transition: transform 0.6s ease;
+}
+
+.foto-card:hover img {
+    transform: scale(1.1);
+}
+
+/* Overlay da Legenda */
+.foto-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    color: white;
+    padding: 2rem;
+    /* Começa escondido abaixo */
+    transform: translateY(100%);
+    transition: transform 0.4s ease;
+    z-index: 2;
+}
+
+.foto-card:hover .foto-overlay {
+    transform: translateY(0);
+}
+
+.foto-overlay h4 {
+    font-family: 'Playfair Display', serif;
+    color: var(--primary);
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.foto-overlay p {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+/* Responsividade: Para não sumir nada no celular */
+@media (max-width: 1100px) {
+    .fotos-grid { grid-template-columns: repeat(2, 1fr); } /* 2 colunas em tablets */
+}
+
+@media (max-width: 600px) {
+    .fotos-grid { grid-template-columns: 1fr; } /* 1 coluna no celular */
+}
+.video-bg {
+    width: 100%;
+    height: 100%;
+    /* 20% ou 'top' vai "puxar" o vídeo para cima, mostrando o topo dele */
+    object-position: center 37%; 
+    filter: brightness(0.4);
+}
+/* --- SEÇÃO 33 MOTIVOS (LINHA DO TEMPO MINIMALISTA) --- */
+.motivos-timeline-section {
+    padding: 100px 10%;
+    background: linear-gradient(to bottom, var(--bg), #080314);
+    position: relative;
+    z-index: 1;
+}
+
+/* Container que segura a linha do tempo */
+.timeline-container {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    padding: 40px 0;
+}
+
+/* A linha fina iluminada no centro esquerdo */
+.timeline-line {
+    position: absolute;
+    left: 45px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--primary), var(--accent), transparent);
+    opacity: 0.5;
+}
+
+/* Cada linha de motivo */
+.timeline-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 45px;
+    position: relative;
+    opacity: 0.85;
+    transition: all 0.3s ease;
+}
+
+/* O Número redondo e brilhante que fica em cima da linha */
+.timeline-number {
+    width: 90px;
+    height: 45px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050a15; /* Mesma cor do fundo para cortar a linha atrás */
+    border: 1px solid rgba(255, 51, 102, 0.3);
+    border-radius: 20px;
+    z-index: 2;
+    transition: all 0.4s ease;
+    box-shadow: 0 0 10px rgba(75, 0, 130, 0.2);
+}
+
+/* O texto do motivo propriamente dito */
+.timeline-content {
+    padding-left: 30px;
+    flex: 1;
+}
+
+.timeline-content p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+    font-style: italic; /* Dá um tom mais poético e pessoal */
+    transition: color 0.3s ease;
+}
+
+/* Efeito quando ela passa o mouse por cima do motivo */
+.timeline-item:hover {
+    opacity: 1;
+    transform: translateX(5px); /* Dá um leve empurrãozinho para o lado */
+}
+
+.timeline-item:hover .timeline-number {
+    color: #fff;
+    background: var(--primary); /* O número acende em rosa */
+    border-color: var(--primary);
+    box-shadow: 0 0 20px rgba(255, 51, 102, 0.6);
+    transform: scale(1.05);
+}
+
+.timeline-item:hover .timeline-content p {
+    color: #fff;
+    font-style: normal;
+    text-shadow: 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+/* Responsividade para celulares */
+@media (max-width: 600px) {
+    .timeline-line { left: 35px; }
+    .timeline-number { width: 70px; height: 38px; font-size: 1.4rem; }
+    .timeline-content { padding-left: 20px; }
+    .timeline-content p { font-size: 0.95rem; }
+}
+/* --- SEÇÃO CORAÇÃO AVANÇADO --- */
+.coracao-section {
+    height: 85vh; /* Um pouco maior para dar destaque */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #080314;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+.coracao-container {
+    position: relative;
+    width: 650px;
+    height: 650px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: batimento-leve 1.5s infinite ease-in-out;
+}
+
+.coracao-wrapper {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+/* Estilo detalhado de cada "Eu te amo" */
+.texto-fatia {
+    position: absolute;
+    font-family: 'Dancing Script', cursive; /* Fonte mais romântica para os textos menores */
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    /* Aplica duas animações: uma para surgir e outra contínua para flutuar */
+    animation: surgir-palavra 0.5s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275),
+               flutuar-suave 3s infinite ease-in-out;
+}
+
+.texto-fatia:hover {
+    color: #fff !important;
+    font-size: 1.1rem;
+    z-index: 100;
+    text-shadow: 0 0 15px #ff3366, 0 0 30px #ff3366;
+}
+
+.coracao-centro {
+    position: absolute;
+    z-index: 10;
+    opacity: 0;
+    animation: surgir-palavra 1s 2s forwards ease; /* O nome dela surge depois que o coração começa a se formar */
+}
+
+.coracao-centro h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: #fff;
+    text-shadow: 0 0 20px var(--primary), 0 0 40px var(--accent);
+}
+
+/* --- NOVAS ANIMAÇÕES TIMELINE --- */
+
+/* Faz a palavra brotar do zero e ganhar tamanho */
+@keyframes surgir-palavra {
+    to {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* Faz cada "eu te amo" se mexer de forma independente na tela */
+@keyframes flutuar-suave {
+    0%, 100% { transform: translate(-50%, -50%) translateY(0px) rotate(var(--rot-base)); }
+    50% { transform: translate(-50%, -50%) translateY(-6px) scale(1.05) rotate(calc(var(--rot-base) + 5deg)); }
+}
+
+@keyframes batimento-leve {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+
+@media (max-width: 600px) {
+    .coracao-container { width: 380px; height: 380px; }
+    .texto-fatia { font-size: 0.6rem; }
+    .coracao-centro h3 { font-size: 1.6rem; }
+}
+/* --- SEÇÃO TREND NASA PREMIUM --- */
+.nasa-trend-section {
+    padding: 100px 8%;
+    background: linear-gradient(to bottom, #060312, var(--bg));
+    position: relative;
+    z-index: 1;
+}
+
+.section-subtitle {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.6);
+    max-width: 600px;
+    margin: -20px auto 50px auto;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.nasa-grid-container {
+    display: flex;
+    gap: 50px;
+    max-width: 1100px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 30px;
+    border-radius: 24px;
+    backdrop-filter: blur(10px);
+}
+
+/* Menu Lateral de Botões */
+.nasa-menu {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.nasa-btn {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 18px 25px;
+    border-radius: 16px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nasa-btn-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.nasa-btn-date {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* Efeito Hover e Ativo nos Botões */
+.nasa-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 51, 102, 0.3);
+    transform: translateX(5px);
+}
+
+.nasa-btn.active {
+    background: linear-gradient(135deg, rgba(75, 0, 130, 0.2), rgba(255, 51, 102, 0.2));
+    border-color: var(--primary);
+    box-shadow: 0 0 15px rgba(255, 51, 102, 0.15);
+}
+
+.nasa-btn.active .nasa-btn-title {
+    color: #fff;
+    text-shadow: 0 0 10px var(--primary);
+}
+
+.nasa-btn.active .nasa-btn-date {
+    color: var(--primary);
+}
+
+/* Área de Exibição da Direita */
+.nasa-display {
+    flex: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.nasa-frame {
+    position: relative;
+    width: 100%;
+    height: 380px;
+    border-radius: 20px;
+}
+
+.nasa-img-main {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    z-index: 2;
+    transition: opacity 0.3s ease;
+}
+
+.nasa-frame-glow {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(45deg, var(--primary), var(--accent));
+    filter: blur(30px);
+    opacity: 0.35;
+    z-index: 1;
+    border-radius: 20px;
+}
+
+.nasa-textos h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: #fff;
+    margin-bottom: 12px;
+}
+
+.nasa-textos p {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Responsividade Completa para Celular */
+@media (max-width: 880px) {
+    .nasa-grid-container {
+        flex-direction: column-reverse; /* Mostra a foto em cima e os botões embaixo no celular */
+        padding: 15px;
+    }
+    .nasa-frame {
+        height: 250px;
+    }
+    .nasa-btn {
+        padding: 15px;
+    }
+}
+/* --- RODAPÉ FINAL EXCLUSIVO --- */
+.site-final-footer {
+    background: #080511; /* Fundo escuro e elegante */
+    padding: 80px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid rgba(255, 51, 102, 0.1);
+}
+
+.footer-conteudo {
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.footer-frase {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.6;
+    margin-bottom: 40px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.footer-assinatura p {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.footer-nomes {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.9rem;
+    color: var(--primary); /* O rosa/roxo principal do site */
+    text-shadow: 0 0 12px rgba(255, 51, 102, 0.6);
+}
+
+/* --- EFEITO DE LUZES SUAVES AO FUNDO --- */
+.footer-brilhos {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+}
+
+.ponto-luz {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--primary);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--primary);
+    animation: pulsarLuz 4s infinite ease-in-out;
+}
+
+.ponto-luz:nth-child(1) { top: 30%; left: 15%; animation-delay: 0s; }
+.ponto-luz:nth-child(2) { top: 60%; left: 85%; animation-delay: 2s; }
+
+@keyframes pulsarLuz {
+    0%, 100% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+@media (max-width: 600px) {
+    .footer-frase { font-size: 1.1rem; }
+    .footer-nomes { font-size: 1.6rem; }
+}
